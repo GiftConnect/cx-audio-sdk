@@ -55,7 +55,7 @@ public final class AndroidBackgroundAudio {
 
         EXECUTOR.execute(() -> {
             try {
-                VastAudioAd audioAd = VastAdLoader.loadAudioAd(request);
+                VastAudioAd audioAd = VastAdLoader.loadAudioAd(appContext, request);
                 File localMedia = VastAdLoader.downloadMedia(
                         appContext, audioAd.getMediaFile().getUrl(), request);
                 mainHandler.post(() -> preparePlayer(appContext, request, audioAd, localMedia, handle));

@@ -65,7 +65,7 @@ public final class AndroidStickyPlayer {
 
         EXECUTOR.execute(() -> {
             try {
-                VastStickyPlayerAd stickyAd = VastAdLoader.loadStickyPlayerAd(request);
+                VastStickyPlayerAd stickyAd = VastAdLoader.loadStickyPlayerAd(appContext, request);
                 VastCompanion companion = stickyAd.getCompanion();
                 Bitmap bitmap = VastAdLoader.loadBitmap(companion.getStaticResourceUrl(), request);
                 File localMedia = VastAdLoader.downloadMedia(

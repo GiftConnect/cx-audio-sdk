@@ -67,7 +67,7 @@ public final class AndroidFullscreenInterstitial {
 
         EXECUTOR.execute(() -> {
             try {
-                VastInterstitialAd interstitialAd = VastAdLoader.loadInterstitial(request);
+                VastInterstitialAd interstitialAd = VastAdLoader.loadInterstitial(appContext, request);
                 Bitmap mediaBitmap = loadMediaBitmapIfNeeded(interstitialAd, request);
                 Bitmap companionBitmap = loadCompanionBitmapIfNeeded(interstitialAd, request);
                 List<File> localMediaFiles = new ArrayList<>();

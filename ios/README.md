@@ -93,7 +93,7 @@ for advertising.
 
 ## SDK Identity, User Agent, and IP Parameters
 
-Placement requests use the default HTTP `User-Agent` supplied by URLSession.
+Placement requests use the platform WebKit User-Agent in the HTTP header. If WebKit cannot provide it, URLSession supplies its default.
 
 Structured requests also include `sdk=Consumable Audio` and the current SDK
 build version in `sdkv`. Both values are percent-encoded by the request

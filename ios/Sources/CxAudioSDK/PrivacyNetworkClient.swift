@@ -1,10 +1,32 @@
 import Foundation
+import WebKit
 
 internal final class PrivacyNetworkClient {
     static let shared = PrivacyNetworkClient()
     private init() {}
 
     func data(
+        request: URLRequest,
+        purpose: PrivacyRequestPurpose,
+        completion: @escaping (Data?, URLResponse?, Error?) -> Void
+    ) {
+        guard purpose == .adRequest || purpose == .vastWrapper else {
+            sendData(request: request, purpose: purpose, completion: completion)
+            return
+        }
+
+        DispatchQueue.main.async {
+            WebViewUserAgent.shared.resolve { userAgent in
+                var adRequest = request
+                if let userAgent {
+                    adRequest.setValue(userAgent, forHTTPHeaderField: "User-Agent")
+                }
+                self.sendData(request: adRequest, purpose: purpose, completion: completion)
+            }
+        }
+    }
+
+    private func sendData(
         request: URLRequest,
         purpose: PrivacyRequestPurpose,
         completion: @escaping (Data?, URLResponse?, Error?) -> Void
@@ -81,6 +103,47 @@ internal final class PrivacyNetworkClient {
         result.url = try PrivacyEnforcer.enforce(url, purpose: purpose)
         result.setValue(nil, forHTTPHeaderField: "Cookie")
         return result
+    }
+}
+
+@MainActor
+private final class WebViewUserAgent {
+    static let shared = WebViewUserAgent()
+    private var cachedUserAgent: String?
+    private var webView: WKWebView?
+    private var pending: [(String?) -> Void] = []
+
+    func resolve(_ completion: @escaping (String?) -> Void) {
+        if let cachedUserAgent {
+            completion(cachedUserAgent)
+            return
+        }
+
+        pending.append(completion)
+        guard webView == nil else { return }
+
+        let configuration = WKWebViewConfiguration()
+        configuration.websiteDataStore = .nonPersistent()
+        let view = WKWebView(frame: .zero, configuration: configuration)
+        webView = view
+        // Read the platform value from the blank view without loading a page.
+        view.evaluateJavaScript("navigator.userAgent") { [weak view] value, _ in
+            guard let view, self.webView === view else { return }
+            let userAgent = (value as? String)?.trimmingCharacters(in: .whitespacesAndNewlines)
+            self.finish(userAgent.flatMap { $0.isEmpty ? nil : $0 })
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [weak view] in
+            guard let view, self.webView === view else { return }
+            self.finish(nil)
+        }
+    }
+
+    private func finish(_ userAgent: String?) {
+        cachedUserAgent = userAgent
+        webView = nil
+        let completions = pending
+        pending.removeAll()
+        completions.forEach { $0(userAgent) }
     }
 }
 
