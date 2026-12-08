@@ -46,7 +46,7 @@ final class VastParserTests: XCTestCase {
 
         let vastRequest = try VastRequest(consumableAdRequest: consumableRequest)
         let vastItems = queryItems(from: vastRequest.vastTagURL)
-        XCTAssertEqual(vastItems["u"], "cx-audio-sdk-ios/0.1")
+        XCTAssertNil(vastItems["u"])
         XCTAssertEqual(vastItems["sdkpt"], "1")
 
         let legacyNilPlacement = try VastRequest(

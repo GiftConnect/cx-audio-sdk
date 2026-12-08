@@ -16,6 +16,7 @@ import android.widget.FrameLayout;
 import com.cx.audio.android.internal.FullscreenInterstitialOverlayView;
 import com.cx.audio.android.internal.PerAdTrackingState;
 import com.cx.audio.android.internal.VastAdLoader;
+import com.cx.audio.android.internal.ClientUserAgent;
 import com.cx.audio.android.internal.PrivacyEnforcer;
 import com.cx.audio.android.internal.PrivacyRequestPurpose;
 import com.cx.audio.android.internal.VastCompanion;
@@ -257,7 +258,7 @@ public final class AndroidFullscreenInterstitial {
                     Uri.parse(PrivacyEnforcer.enforce(
                             new java.net.URL(mediaFile.getUrl()),
                             PrivacyRequestPurpose.CREATIVE_ASSET).toString()),
-                    Collections.singletonMap("User-Agent", request.getUserAgent()));
+                    ClientUserAgent.headers(request.getUserAgent()));
             mediaPlayer.prepareAsync();
         } catch (Throwable error) {
             handle.fail(error);

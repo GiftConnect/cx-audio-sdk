@@ -1,14 +1,13 @@
 package com.cx.audio.android;
 
 import android.content.Context;
-import android.webkit.WebSettings;
+
+import com.cx.audio.android.internal.ClientUserAgent;
 
 import java.net.MalformedURLException;
 import java.net.URL;
 
 public final class BackgroundAudioRequest {
-    private static final String DEFAULT_USER_AGENT = "cx-audio-sdk-android/0.1";
-
     private final URL vastTagUrl;
     private final int connectTimeoutMs;
     private final int readTimeoutMs;
@@ -47,7 +46,7 @@ public final class BackgroundAudioRequest {
         }
         Context applicationContext = context.getApplicationContext();
         Builder builder = new Builder(vastTagUrl);
-        builder.userAgent = defaultUserAgent(applicationContext);
+        builder.userAgent = ClientUserAgent.forContext(applicationContext);
         return builder;
     }
 
@@ -56,9 +55,7 @@ public final class BackgroundAudioRequest {
             throw new IllegalArgumentException("request must not be null");
         }
         return new Builder(request.toURLString(
-                ConsumableAdRequest.PlacementType.BACKGROUND_AUDIO,
-                null,
-                DEFAULT_USER_AGENT));
+                ConsumableAdRequest.PlacementType.BACKGROUND_AUDIO));
     }
 
     public static Builder builder(Context context, ConsumableAdRequest request) {
@@ -69,29 +66,18 @@ public final class BackgroundAudioRequest {
             throw new IllegalArgumentException("request must not be null");
         }
         Context applicationContext = context.getApplicationContext();
-        String userAgent = defaultUserAgent(applicationContext);
         Builder builder = new Builder(request.toURLString(
                 ConsumableAdRequest.PlacementType.BACKGROUND_AUDIO,
-                applicationContext,
-                userAgent));
-        builder.userAgent = userAgent;
+                applicationContext));
+        builder.userAgent = ClientUserAgent.forContext(applicationContext);
         return builder;
-    }
-
-    private static String defaultUserAgent(Context context) {
-        try {
-            String userAgent = WebSettings.getDefaultUserAgent(context);
-            return userAgent == null || userAgent.trim().isEmpty() ? DEFAULT_USER_AGENT : userAgent;
-        } catch (RuntimeException error) {
-            return DEFAULT_USER_AGENT;
-        }
     }
 
     public static final class Builder {
         private final URL vastTagUrl;
         private int connectTimeoutMs = 5000;
         private int readTimeoutMs = 8000;
-        private String userAgent = DEFAULT_USER_AGENT;
+        private String userAgent = ClientUserAgent.platformDefault();
 
         private Builder(String vastTagUrl) {
             if (vastTagUrl == null || vastTagUrl.trim().isEmpty()) {

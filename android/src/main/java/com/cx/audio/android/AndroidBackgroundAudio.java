@@ -10,11 +10,11 @@ import android.os.Looper;
 
 import com.cx.audio.android.internal.VastAdLoader;
 import com.cx.audio.android.internal.PerAdTrackingState;
+import com.cx.audio.android.internal.ClientUserAgent;
 import com.cx.audio.android.internal.PrivacyEnforcer;
 import com.cx.audio.android.internal.PrivacyRequestPurpose;
 import com.cx.audio.android.internal.VastAudioAd;
 
-import java.util.Collections;
 import java.io.File;
 import java.util.Objects;
 import java.util.concurrent.ExecutorService;
@@ -116,7 +116,7 @@ public final class AndroidBackgroundAudio {
             mediaPlayer.setDataSource(
                     context,
                     Uri.fromFile(localMedia),
-                    Collections.singletonMap("User-Agent", request.getUserAgent()));
+                    ClientUserAgent.headers(request.getUserAgent()));
             mediaPlayer.prepareAsync();
         } catch (Throwable error) {
             handle.fail(error);

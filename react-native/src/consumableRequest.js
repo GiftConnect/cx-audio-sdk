@@ -3,12 +3,8 @@
 const CONSUMABLE_ENDPOINT = 'https://e.serverbid.com/mpb/get';
 const DEFAULT_SDK_NAME = 'Consumable Audio';
 const SDK_VERSION = require('../../package.json').version;
-const DEFAULT_USER_AGENTS = Object.freeze({
-  android: 'cx-audio-sdk-android/0.1',
-  ios: 'cx-audio-sdk-ios/0.1',
-});
 
-function createConsumableVastRequest(request, networkOptions, platform = 'android') {
+function createConsumableVastRequest(request, networkOptions) {
   if (!request || !request.placementHash || !String(request.placementHash).trim()) {
     throw new Error('placementHash must not be blank');
   }
@@ -51,11 +47,7 @@ function createConsumableVastRequest(request, networkOptions, platform = 'androi
   put(params, 'c_title', request.contentTitle);
   put(params, 'c_dur', request.contentDurationSeconds);
   put(params, 'c_url', request.contentUrl);
-  applyAutomaticParameters(
-    params,
-    placement,
-    DEFAULT_USER_AGENTS[platform] || DEFAULT_USER_AGENTS.android
-  );
+  applyAutomaticParameters(params, placement);
 
   return {
     ...(networkOptions || {}),
@@ -63,8 +55,7 @@ function createConsumableVastRequest(request, networkOptions, platform = 'androi
   };
 }
 
-function applyAutomaticParameters(params, placement, userAgentParameter) {
-  putAutomatic(params, 'u', userAgentParameter);
+function applyAutomaticParameters(params, placement) {
   putAutomatic(params, 'sdk', DEFAULT_SDK_NAME);
   putAutomatic(params, 'sdkv', SDK_VERSION);
   putAutomatic(params, 'locale', getLocale());

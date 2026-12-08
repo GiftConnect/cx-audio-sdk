@@ -12,6 +12,7 @@ namespace Cx.Audio.Unity.Tests
             VastRequest request = new VastRequest(new ConsumableAdRequest("abc123"), placement);
 
             StringAssert.Contains("sdkpt=" + code, request.VastTagUrl);
+            StringAssert.DoesNotMatch("[?&]u=", request.VastTagUrl);
         }
 
         [Test]

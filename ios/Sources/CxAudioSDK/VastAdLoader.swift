@@ -242,9 +242,7 @@ internal final class VastAdLoader {
         purpose: PrivacyRequestPurpose
     ) throws -> URLRequest {
         let enforcedURL = try PrivacyEnforcer.enforce(url, purpose: purpose)
-        var urlRequest = URLRequest(url: enforcedURL, timeoutInterval: request.timeoutInterval)
-        urlRequest.setValue(request.userAgent, forHTTPHeaderField: "User-Agent")
-        return urlRequest
+        return URLRequest(url: enforcedURL, timeoutInterval: request.timeoutInterval)
     }
 }
 

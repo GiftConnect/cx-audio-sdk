@@ -297,7 +297,9 @@ public final class VastAdLoader {
             HttpURLConnection connection = (HttpURLConnection) rawConnection;
             connection.setConnectTimeout(request.connectTimeoutMs);
             connection.setReadTimeout(request.readTimeoutMs);
-            connection.setRequestProperty("User-Agent", request.userAgent);
+            if (!request.userAgent.isEmpty()) {
+                connection.setRequestProperty("User-Agent", request.userAgent);
+            }
             connection.setInstanceFollowRedirects(false);
             int status = connection.getResponseCode();
             if (status < 300 || status >= 400) return connection;

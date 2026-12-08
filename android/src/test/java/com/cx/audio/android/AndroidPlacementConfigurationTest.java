@@ -19,7 +19,7 @@ public final class AndroidPlacementConfigurationTest {
         assertFalse(request.getVastTagUrl().toString().contains("sdkpt="));
         assertEquals(1000, request.getConnectTimeoutMs());
         assertEquals(2000, request.getReadTimeoutMs());
-        assertEquals("cx-audio-sdk-android/0.1", request.getUserAgent());
+        assertEquals(System.getProperty("http.agent", "").trim(), request.getUserAgent());
     }
 
     @Test
@@ -33,7 +33,7 @@ public final class AndroidPlacementConfigurationTest {
         assertFalse(request.getVastTagUrl().toString().contains("sdkpt="));
         assertEquals(1500, request.getConnectTimeoutMs());
         assertEquals(2500, request.getReadTimeoutMs());
-        assertEquals("cx-audio-sdk-android/0.1", request.getUserAgent());
+        assertEquals(System.getProperty("http.agent", "").trim(), request.getUserAgent());
     }
 
     @Test
@@ -48,7 +48,7 @@ public final class AndroidPlacementConfigurationTest {
         assertFalse(request.getVastTagUrl().toString().contains("sdkpt="));
         assertEquals(1200, request.getConnectTimeoutMs());
         assertEquals(2200, request.getReadTimeoutMs());
-        assertEquals("cx-audio-sdk-android/0.1", request.getUserAgent());
+        assertEquals(System.getProperty("http.agent", "").trim(), request.getUserAgent());
     }
 
     @Test
@@ -97,11 +97,9 @@ public final class AndroidPlacementConfigurationTest {
         String stickyUrl = request.getVastTagUrl().toString();
         assertEquals(
                 consumableRequest.toURLString(
-                        ConsumableAdRequest.PlacementType.STICKY_PLAYER,
-                        null,
-                        "cx-audio-sdk-android/0.1"),
+                        ConsumableAdRequest.PlacementType.STICKY_PLAYER),
                 stickyUrl);
-        assertTrue(stickyUrl.contains("u=cx-audio-sdk-android%2F0.1"));
+        assertFalse(stickyUrl.matches(".*[?&]u=.*"));
         assertTrue(stickyUrl.contains("sdkpt=2"));
         assertTrue(stickyUrl.contains("v_plcmt=2"));
         assertTrue(stickyUrl.contains("v_linearity=2"));
@@ -138,7 +136,7 @@ public final class AndroidPlacementConfigurationTest {
         FullscreenInterstitialRequest request = FullscreenInterstitialRequest.builder(consumableRequest).build();
         String url = request.getVastTagUrl().toString();
 
-        assertTrue(url.contains("u=cx-audio-sdk-android%2F0.1"));
+        assertFalse(url.matches(".*[?&]u=.*"));
         assertTrue(url.contains("sdkpt=3"));
         assertTrue(url.contains("v_plcmt=3"));
         assertTrue(url.contains("v_linearity=1"));
