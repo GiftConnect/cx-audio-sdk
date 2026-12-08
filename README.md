@@ -399,7 +399,7 @@ Use the platform advertising identifier only when it is available and permitted:
 Do not fall back to fingerprinting or persistent device identifiers for advertising when IDFA, GAID, or IFA is unavailable.
 
 ## User Agent and IP Parameters
-The SDK owns the request user agent and automatically fills `u` when it creates a placement request. Android context-aware builders use the platform WebView default user agent when available; other builders use the SDK user agent.
+Placement requests use the platform WebView default in the HTTP `User-Agent` header. If the WebView value is unavailable, iOS uses the URLSession default and Android uses its platform HTTP default.
 
 The SDK does not compute `i` on device. Mobile runtime APIs can expose local interface addresses, but they cannot reliably know the public/NAT IP seen by an ad server without calling an external IP lookup service. The preferred automatic source for `i` is the server-side request source address at the Consumable endpoint or proxy. Host apps may still pass `ipAddress` explicitly when they have a trusted server-provided value.
 

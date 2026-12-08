@@ -73,12 +73,7 @@ namespace Cx.Audio.Unity
 
         internal string ToVastTagUrl(ConsumablePlacement? placement)
         {
-            return ToVastTagUrl(placement, null);
-        }
-
-        internal string ToVastTagUrl(ConsumablePlacement? placement, string userAgentParameter)
-        {
-            Dictionary<string, string> requestParameters = AutomaticParameters(placement, userAgentParameter);
+            Dictionary<string, string> requestParameters = AutomaticParameters(placement);
             StringBuilder builder = new StringBuilder(DefaultEndpointUrl);
             builder.Append(DefaultEndpointUrl.IndexOf("?", StringComparison.Ordinal) >= 0 ? "&" : "?");
             bool first = true;
@@ -100,12 +95,9 @@ namespace Cx.Audio.Unity
             return builder.ToString();
         }
 
-        private Dictionary<string, string> AutomaticParameters(
-            ConsumablePlacement? placement,
-            string userAgentParameter)
+        private Dictionary<string, string> AutomaticParameters(ConsumablePlacement? placement)
         {
             Dictionary<string, string> requestParameters = new Dictionary<string, string>(parameters);
-            SetAutomatic(requestParameters, "u", userAgentParameter);
             SetAutomatic(requestParameters, "sdk", DefaultSdkName);
             SetAutomatic(requestParameters, "sdkv", SdkVersion);
             SetAutomatic(requestParameters, "locale", CultureInfo.CurrentCulture.Name);
@@ -217,12 +209,12 @@ namespace Cx.Audio.Unity
 
     public sealed class VastRequest
     {
+        // Legacy constant retained for source compatibility.
         public const string DefaultUserAgent = "cx-audio-sdk-unity/0.1";
 
         public VastRequest(string vastTagUrl)
         {
             VastTagUrl = vastTagUrl;
-            UserAgent = DefaultUserAgent;
         }
 
         public VastRequest(ConsumableAdRequest request)
@@ -236,9 +228,8 @@ namespace Cx.Audio.Unity
             {
                 throw new ArgumentNullException("request");
             }
-            UserAgent = DefaultUserAgent;
             ConsumablePlacement resolvedPlacement = placement ?? ConsumablePlacement.BackgroundAudio;
-            VastTagUrl = request.ToVastTagUrl(resolvedPlacement, UserAgent);
+            VastTagUrl = request.ToVastTagUrl(resolvedPlacement);
         }
 
         public string VastTagUrl { get; private set; }
@@ -246,8 +237,6 @@ namespace Cx.Audio.Unity
         public int ConnectTimeoutMs { get; set; }
 
         public int ReadTimeoutMs { get; set; }
-
-        internal string UserAgent { get; private set; }
 
         internal void Validate()
         {
@@ -273,10 +262,6 @@ namespace Cx.Audio.Unity
                 throw new ArgumentOutOfRangeException("ReadTimeoutMs", "readTimeoutMs must be >= 0");
             }
 
-            if (UserAgent != null && UserAgent.Trim().Length == 0)
-            {
-                throw new ArgumentException("userAgent must not be blank", "UserAgent");
-            }
         }
     }
 }

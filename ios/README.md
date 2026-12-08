@@ -93,7 +93,7 @@ for advertising.
 
 ## SDK Identity, User Agent, and IP Parameters
 
-When a `ConsumableAdRequest` is converted into a `VastRequest`, the SDK automatically supplies its internal user agent as the `u` query parameter.
+Placement requests use the platform WebKit User-Agent in the HTTP header. If WebKit cannot provide it, URLSession supplies its default.
 
 Structured requests also include `sdk=Consumable Audio` and the current SDK
 build version in `sdkv`. Both values are percent-encoded by the request

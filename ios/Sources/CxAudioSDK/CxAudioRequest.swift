@@ -83,15 +83,9 @@ public struct ConsumableAdRequest: Equatable {
         self.parameters = params
     }
 
-    func url(
-        placement: ConsumablePlacement? = nil,
-        userAgentParameter: String? = nil
-    ) throws -> URL {
+    func url(placement: ConsumablePlacement? = nil) throws -> URL {
         var components = URLComponents(url: Self.endpointURL, resolvingAgainstBaseURL: false)
-        components?.percentEncodedQuery = parametersWithAutomaticValues(
-            placement: placement,
-            userAgentParameter: userAgentParameter
-        )
+        components?.percentEncodedQuery = parametersWithAutomaticValues(placement: placement)
             .filter { !$0.value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
             .sorted { $0.key < $1.key }
             .map { "\(percentEncodeQueryComponent($0.key))=\(percentEncodeQueryComponent($0.value))" }
@@ -103,11 +97,9 @@ public struct ConsumableAdRequest: Equatable {
     }
 
     private func parametersWithAutomaticValues(
-        placement: ConsumablePlacement?,
-        userAgentParameter: String?
+        placement: ConsumablePlacement?
     ) -> [String: String] {
         var params = parameters
-        putAutomatic(&params, "u", userAgentParameter)
         putAutomatic(&params, "sdk", Self.defaultSDKName)
         putAutomatic(&params, "sdkv", Self.sdkVersion)
         putAutomatic(&params, "locale", Locale.current.identifier.replacingOccurrences(of: "_", with: "-"))
@@ -175,11 +167,8 @@ public enum ConsumablePlacement: Equatable {
 }
 
 public struct VastRequest: Equatable {
-    private static let defaultUserAgent = "cx-audio-sdk-ios/0.1"
-
     public let vastTagURL: URL
     public let timeoutInterval: TimeInterval
-    let userAgent: String
 
     public init(
         vastTagURL: URL,
@@ -194,7 +183,6 @@ public struct VastRequest: Equatable {
         }
         self.vastTagURL = vastTagURL
         self.timeoutInterval = timeoutInterval
-        self.userAgent = Self.defaultUserAgent
     }
 
     public init(
@@ -217,10 +205,7 @@ public struct VastRequest: Equatable {
     ) throws {
         let resolvedPlacement = placement ?? .backgroundAudio
         try self.init(
-            vastTagURL: consumableAdRequest.url(
-                placement: resolvedPlacement,
-                userAgentParameter: Self.defaultUserAgent
-            ),
+            vastTagURL: consumableAdRequest.url(placement: resolvedPlacement),
             timeoutInterval: timeoutInterval
         )
     }

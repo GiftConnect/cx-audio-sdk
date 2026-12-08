@@ -42,15 +42,8 @@ public final class ConsumableAdRequest {
     }
 
     String toURLString(PlacementType placementType, Context context) {
-        return toURLString(placementType, context, null);
-    }
-
-    String toURLString(
-            PlacementType placementType,
-            Context context,
-            String userAgentParameter) {
         LinkedHashMap<String, String> params = new LinkedHashMap<>(parameters);
-        applyAutomaticParameters(params, placementType, context, userAgentParameter);
+        applyAutomaticParameters(params, placementType, context);
 
         StringBuilder builder = new StringBuilder(DEFAULT_ENDPOINT);
         builder.append(DEFAULT_ENDPOINT.contains("?") ? "&" : "?");
@@ -73,9 +66,7 @@ public final class ConsumableAdRequest {
     private static void applyAutomaticParameters(
             LinkedHashMap<String, String> parameters,
             PlacementType placementType,
-            Context context,
-            String userAgentParameter) {
-        putAutomatic(parameters, "u", userAgentParameter);
+            Context context) {
         putAutomatic(parameters, "sdk", DEFAULT_SDK_NAME);
         putAutomatic(parameters, "sdkv", SDK_VERSION);
         putAutomatic(parameters, "locale", Locale.getDefault().toLanguageTag());

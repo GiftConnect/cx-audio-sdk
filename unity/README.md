@@ -51,7 +51,7 @@ explicit overrides only for approved custom-CMP or enterprise cases.
 
 ## SDK Identity, User Agent, and IP Parameters
 
-When a `ConsumableAdRequest` is converted into a `VastRequest`, the Unity wrapper automatically supplies the SDK user agent as the `u` query parameter.
+Placement requests use the HTTP `User-Agent` supplied by the native Android SDK.
 
 Structured requests also include `sdk=Consumable Audio` and the current SDK
 build version in `sdkv`. Both values are percent-encoded by the request

@@ -23,7 +23,6 @@ import android.widget.VideoView;
 
 import com.cx.audio.android.FullscreenInterstitialOptions;
 
-import java.util.Collections;
 
 public final class FullscreenInterstitialOverlayView extends FrameLayout {
     private static final int COMPANION_HEIGHT_DP = 250;
@@ -185,7 +184,7 @@ public final class FullscreenInterstitialOverlayView extends FrameLayout {
             videoView.setZOrderMediaOverlay(true);
             videoView.setVideoURI(
                     Uri.parse(mediaFile.getUrl()),
-                    Collections.singletonMap("User-Agent", userAgent));
+                    ClientUserAgent.headers(userAgent));
             if (options.shouldAutoPlayVideo()) {
                 videoView.setOnPreparedListener(player -> {
                     videoView.setBackgroundColor(Color.TRANSPARENT);

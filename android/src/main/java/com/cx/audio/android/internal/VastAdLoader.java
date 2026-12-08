@@ -33,16 +33,19 @@ public final class VastAdLoader {
         return loadCompanion(RequestConfig.from(request));
     }
 
-    public static VastStickyPlayerAd loadStickyPlayerAd(StickyPlayerRequest request) throws Exception {
-        return loadStickyPlayerAd(RequestConfig.from(request));
+    public static VastStickyPlayerAd loadStickyPlayerAd(Context context, StickyPlayerRequest request)
+            throws Exception {
+        return loadStickyPlayerAd(RequestConfig.from(request).withWebViewUserAgent(context));
     }
 
-    public static VastAudioAd loadAudioAd(BackgroundAudioRequest request) throws Exception {
-        return loadAudioAd(RequestConfig.from(request));
+    public static VastAudioAd loadAudioAd(Context context, BackgroundAudioRequest request)
+            throws Exception {
+        return loadAudioAd(RequestConfig.from(request).withWebViewUserAgent(context));
     }
 
-    public static VastInterstitialAd loadInterstitial(FullscreenInterstitialRequest request) throws Exception {
-        return loadInterstitial(RequestConfig.from(request));
+    public static VastInterstitialAd loadInterstitial(Context context, FullscreenInterstitialRequest request)
+            throws Exception {
+        return loadInterstitial(RequestConfig.from(request).withWebViewUserAgent(context));
     }
 
     public static Bitmap loadBitmap(String imageUrl, StickyPlayerRequest request) throws IOException {
@@ -297,7 +300,9 @@ public final class VastAdLoader {
             HttpURLConnection connection = (HttpURLConnection) rawConnection;
             connection.setConnectTimeout(request.connectTimeoutMs);
             connection.setReadTimeout(request.readTimeoutMs);
-            connection.setRequestProperty("User-Agent", request.userAgent);
+            if (!request.userAgent.isEmpty()) {
+                connection.setRequestProperty("User-Agent", request.userAgent);
+            }
             connection.setInstanceFollowRedirects(false);
             int status = connection.getResponseCode();
             if (status < 300 || status >= 400) return connection;
@@ -331,6 +336,11 @@ public final class VastAdLoader {
             this.connectTimeoutMs = connectTimeoutMs;
             this.readTimeoutMs = readTimeoutMs;
             this.userAgent = userAgent;
+        }
+
+        private RequestConfig withWebViewUserAgent(Context context) {
+            return new RequestConfig(vastTagUrl, connectTimeoutMs, readTimeoutMs,
+                    ClientUserAgent.forContext(context));
         }
 
         private static RequestConfig from(StickyPlayerRequest request) {

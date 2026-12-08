@@ -17,6 +17,7 @@ import android.widget.FrameLayout;
 import com.cx.audio.android.internal.StickyPlayerOverlayView;
 import com.cx.audio.android.internal.PerAdTrackingState;
 import com.cx.audio.android.internal.VastAdLoader;
+import com.cx.audio.android.internal.ClientUserAgent;
 import com.cx.audio.android.internal.PrivacyEnforcer;
 import com.cx.audio.android.internal.PrivacyRequestPurpose;
 import com.cx.audio.android.internal.VastCompanion;
@@ -24,7 +25,6 @@ import com.cx.audio.android.internal.VastMediaFile;
 import com.cx.audio.android.internal.VastStickyPlayerAd;
 import com.cx.audio.android.internal.VastTracking;
 
-import java.util.Collections;
 import java.io.File;
 import java.util.Objects;
 import java.util.concurrent.ExecutorService;
@@ -65,7 +65,7 @@ public final class AndroidStickyPlayer {
 
         EXECUTOR.execute(() -> {
             try {
-                VastStickyPlayerAd stickyAd = VastAdLoader.loadStickyPlayerAd(request);
+                VastStickyPlayerAd stickyAd = VastAdLoader.loadStickyPlayerAd(appContext, request);
                 VastCompanion companion = stickyAd.getCompanion();
                 Bitmap bitmap = VastAdLoader.loadBitmap(companion.getStaticResourceUrl(), request);
                 File localMedia = VastAdLoader.downloadMedia(
@@ -195,7 +195,7 @@ public final class AndroidStickyPlayer {
             mediaPlayer.setDataSource(
                     context,
                     Uri.fromFile(localMedia),
-                    Collections.singletonMap("User-Agent", request.getUserAgent()));
+                    ClientUserAgent.headers(request.getUserAgent()));
             mediaPlayer.prepareAsync();
         } catch (Throwable error) {
             handle.fail(error);

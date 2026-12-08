@@ -1,9 +1,7 @@
 'use strict';
 
 const { NativeEventEmitter, NativeModules, Platform } = require('react-native');
-const {
-  createConsumableVastRequest: createConsumableVastRequestForPlatform,
-} = require('./consumableRequest');
+const { createConsumableVastRequest } = require('./consumableRequest');
 
 const EVENT_NAME = 'CxAudioEvent';
 const NATIVE_MODULE_NAME = 'CxAudioReactNative';
@@ -31,14 +29,6 @@ function getNativeModule() {
     );
   }
   return NativeCxAudio;
-}
-
-function createConsumableVastRequest(request, networkOptions) {
-  return createConsumableVastRequestForPlatform(
-    request,
-    networkOptions,
-    Platform.OS
-  );
 }
 
 function addCxAudioListener(listener) {
