@@ -3,6 +3,8 @@ import UIKit
 
 private let fullscreenCompanionHeight: CGFloat = 250
 private let fullscreenCompanionMaxWidth: CGFloat = 300
+private let fullscreenCompanionGap: CGFloat = 20
+private let fullscreenSlateAspectRatio: CGFloat = 16.0 / 9.0
 
 public struct FullscreenInterstitialOptions: Equatable {
     public let showCloseButton: Bool
@@ -443,7 +445,7 @@ private final class FullscreenInterstitialHandleImpl: FullscreenInterstitialHand
 
 }
 
-private final class FullscreenInterstitialOverlayView: UIView {
+final class FullscreenInterstitialOverlayView: UIView {
     private let onCompanionClick: () -> Void
     private let onVideoStarted: () -> Void
     private let onVideoProgress: (TimeInterval, TimeInterval) -> Void
@@ -452,6 +454,8 @@ private final class FullscreenInterstitialOverlayView: UIView {
     private var player: AVPlayer?
     private var progressObserver: Any?
     private var completionObserver: NSObjectProtocol?
+    private var mediaView: UIView?
+    private var companionView: UIImageView?
 
     init(
         interstitialAd: VastInterstitialAd,
@@ -476,34 +480,21 @@ private final class FullscreenInterstitialOverlayView: UIView {
         accessibilityLabel = "Advertisement"
         isAccessibilityElement = true
 
-        let contentStack = UIStackView()
-        contentStack.axis = .vertical
-        contentStack.alignment = .fill
-        contentStack.distribution = .fill
-        contentStack.translatesAutoresizingMaskIntoConstraints = false
-        addSubview(contentStack)
-
-        NSLayoutConstraint.activate([
-            contentStack.leadingAnchor.constraint(equalTo: leadingAnchor),
-            contentStack.trailingAnchor.constraint(equalTo: trailingAnchor),
-            contentStack.topAnchor.constraint(equalTo: topAnchor),
-            contentStack.bottomAnchor.constraint(equalTo: bottomAnchor)
-        ])
-
         let mediaView = makeMediaView(
             mediaFile: interstitialAd.mediaFile,
             mediaImage: mediaImage,
             autoPlayVideo: options.autoPlayVideo
         )
-        contentStack.addArrangedSubview(mediaView)
+        self.mediaView = mediaView
+        addSubview(mediaView)
 
         if let companionImage, interstitialAd.companion != nil {
-            let companionContainer = makeCompanionView(
-                image: companionImage,
-                maxWidth: fullscreenCompanionMaxWidth
-            )
-            contentStack.addArrangedSubview(companionContainer)
-            companionContainer.heightAnchor.constraint(equalToConstant: fullscreenCompanionHeight).isActive = true
+            let companionView = UIImageView(image: companionImage)
+            companionView.contentMode = .scaleAspectFit
+            companionView.isUserInteractionEnabled = true
+            companionView.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(handleCompanionClick)))
+            self.companionView = companionView
+            addSubview(companionView)
         }
 
         if options.showCloseButton {
@@ -518,7 +509,7 @@ private final class FullscreenInterstitialOverlayView: UIView {
 
             NSLayoutConstraint.activate([
                 closeButton.topAnchor.constraint(equalTo: safeAreaLayoutGuide.topAnchor, constant: 8),
-                closeButton.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -12),
+                closeButton.trailingAnchor.constraint(equalTo: safeAreaLayoutGuide.trailingAnchor, constant: -12),
                 closeButton.widthAnchor.constraint(equalToConstant: 48),
                 closeButton.heightAnchor.constraint(equalToConstant: 48)
             ])
@@ -528,6 +519,43 @@ private final class FullscreenInterstitialOverlayView: UIView {
     @available(*, unavailable)
     required init?(coder: NSCoder) {
         return nil
+    }
+
+    override func safeAreaInsetsDidChange() {
+        super.safeAreaInsetsDidChange()
+        setNeedsLayout()
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        guard let companionView else {
+            mediaView?.frame = bounds
+            return
+        }
+
+        let safeFrame = bounds.inset(by: safeAreaInsets)
+        let slateHeight = safeFrame.width / fullscreenSlateAspectRatio
+        let companionWidth = min(safeFrame.width, fullscreenCompanionMaxWidth)
+        let companionHeight = companionWidth * fullscreenCompanionHeight / fullscreenCompanionMaxWidth
+        let gap = min(fullscreenCompanionGap, safeFrame.height)
+        let creativeHeight = slateHeight + companionHeight
+        let scale = creativeHeight > 0 ? min(1, (safeFrame.height - gap) / creativeHeight) : 0
+        let slateSize = CGSize(width: safeFrame.width * scale, height: slateHeight * scale)
+        let companionSize = CGSize(width: companionWidth * scale, height: companionHeight * scale)
+        let stackTop = safeFrame.midY - (slateSize.height + gap + companionSize.height) / 2
+
+        mediaView?.frame = CGRect(
+            x: safeFrame.midX - slateSize.width / 2,
+            y: stackTop,
+            width: slateSize.width,
+            height: slateSize.height
+        )
+        companionView.frame = CGRect(
+            x: safeFrame.midX - companionSize.width / 2,
+            y: stackTop + slateSize.height + gap,
+            width: companionSize.width,
+            height: companionSize.height
+        )
     }
 
     private func makeMediaView(
@@ -581,29 +609,6 @@ private final class FullscreenInterstitialOverlayView: UIView {
         label.textColor = .white
         label.backgroundColor = .black
         return label
-    }
-
-    private func makeCompanionView(image: UIImage, maxWidth: CGFloat) -> UIView {
-        let container = UIView()
-        container.backgroundColor = .clear
-
-        let imageView = UIImageView(image: image)
-        imageView.contentMode = .scaleAspectFit
-        imageView.isUserInteractionEnabled = true
-        imageView.translatesAutoresizingMaskIntoConstraints = false
-        imageView.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(handleCompanionClick)))
-        container.addSubview(imageView)
-
-        NSLayoutConstraint.activate([
-            imageView.centerXAnchor.constraint(equalTo: container.centerXAnchor),
-            imageView.topAnchor.constraint(equalTo: container.topAnchor, constant: 8),
-            imageView.bottomAnchor.constraint(equalTo: container.bottomAnchor, constant: -8),
-            imageView.widthAnchor.constraint(lessThanOrEqualToConstant: maxWidth),
-            imageView.leadingAnchor.constraint(greaterThanOrEqualTo: container.leadingAnchor, constant: 8),
-            imageView.trailingAnchor.constraint(lessThanOrEqualTo: container.trailingAnchor, constant: -8)
-        ])
-
-        return container
     }
 
     @objc private func handleCompanionClick() {
