@@ -1,6 +1,6 @@
 {
   "name": "flappy-blob-react-native",
-  "version": "0.1.2",
+  "version": "0.1.5",
   "private": true,
   "main": "index.js",
   "scripts": {

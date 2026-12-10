@@ -1,21 +1,20 @@
 # Publishing the CX Audio SDK
 
-The repository is configured to distribute the native Android SDK through
-Maven Central and the native iOS SDK through CocoaPods Trunk. MvnRepository is
-an index of Maven repositories, so an artifact published to Maven Central will
-be discoverable there after its indexes update.
+The GitHub release distributes the Android AAR and the native iOS source tag.
+React Native bindings are published on npm. The Android SDK is also configured
+for Maven Central publishing.
 
-Release versions are immutable in both registries. Before releasing, update
+Release versions are immutable. Before releasing, update
 every repository version together, commit the release, and create a Git tag
-whose name exactly matches the version (for example, `0.1.2`). The native
-CocoaPod reads its source from that tag.
+whose name exactly matches the version (for example, `0.1.5`). Swift Package
+Manager and the native CocoaPod can use that tag directly.
 
 ## Android and Maven Central
 
 The Android artifact coordinates are:
 
 ```text
-io.github.giftconnect:cx-audio-sdk:0.1.2
+io.github.giftconnect:cx-audio-sdk:0.1.5
 ```
 
 The `android` module uses the Gradle Maven Publish Plugin to generate the AAR,
@@ -72,37 +71,29 @@ one explicit command instead, use:
 ./gradlew :android:publishAndReleaseToMavenCentral
 ```
 
-## iOS and CocoaPods Trunk
+## iOS through Git
 
-`CxAudioSDK.podspec` publishes the native iOS SDK. The lowercase
-`cx-audio-sdk.podspec` is the React Native bridge bundled with the npm package;
-do not push it to CocoaPods Trunk. A React Native application's CocoaPods
-installation resolves that bridge locally from `node_modules`, where
-React Native also supplies its `React-Core` dependency.
+Use the Git tag with Swift Package Manager or point CocoaPods directly at the
+native SDK's Git repository:
 
-Validate the native pod from the repository checkout:
-
-```sh
-pod lib lint CxAudioSDK.podspec
+```ruby
+pod 'CxAudioSDK', :git => 'https://github.com/GiftConnect/cx-audio-sdk.git', :tag => '0.1.5'
 ```
 
-After the matching release commit and tag have been pushed, validate the
-remote source and publish the pod:
+CocoaPods Trunk is read-only for new releases. The lowercase
+`cx-audio-sdk.podspec` is the React Native bridge bundled with the npm package.
+Keep its native `CxAudioSDK` dependency at the same version and declare the
+Git-tagged pod in the app's Podfile or Expo `extraPods` configuration.
 
-```sh
-pod spec lint CxAudioSDK.podspec
-pod trunk push CxAudioSDK.podspec
-```
-
-Publishing requires a registered and verified CocoaPods Trunk session. Check
-the current machine with `pod trunk me`; register it with `pod trunk register`
-when necessary.
+Run `pod lib lint CxAudioSDK.podspec` to validate the local native podspec and
+`pod spec lint CxAudioSDK.podspec` after pushing the matching tag.
 
 ## React Native and npm
 
 The root `package.json` publishes the React Native bindings to npm. Its
 included `cx-audio-sdk.podspec` depends on the native `CxAudioSDK` pod at the
-same version, so publish the native CocoaPod before publishing the npm package.
+same version, so make the matching Git tag available before publishing the npm
+package.
 
 Inspect exactly what npm will receive:
 
@@ -111,8 +102,7 @@ npm run check:react-native
 npm pack --dry-run
 ```
 
-After the matching release commit and tag are public and the native CocoaPod
-is available, authenticate with npm and publish:
+After the matching Git tag is public, authenticate with npm and publish:
 
 ```sh
 npm whoami
