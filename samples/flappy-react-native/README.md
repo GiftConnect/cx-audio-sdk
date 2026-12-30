@@ -2,11 +2,13 @@
 
 This Expo development-build sample runs the shared React Native Flappy Blob game on Android or iOS and exercises the local `cx-audio-sdk` package. Expo Go cannot load custom native modules, so use the included native development-build commands.
 
-Install Node.js 20.19.4 or newer before running the Expo toolchain.
+Expo SDK 58 and React Native 0.88 require Node.js `^22.13.0 || ^24.3.0 || >=26.0.0`. Use Node.js 22.13 or later in the 22.x line to match the tested setup.
+
+**Upgrading from Expo SDK 57** — Save any local changes to the generated `android/` and `ios/` directories first. After `npm ci`, run `npm run prebuild -- --clean` to regenerate them, then rebuild the development client with the platform command below.
 
 ```sh
 cd samples/flappy-react-native
-npm install
+npm ci
 EXPO_PUBLIC_CX_PLACEMENT_HASH=YOUR_PLACEMENT_HASH npm run android
 # or
 EXPO_PUBLIC_CX_PLACEMENT_HASH=YOUR_PLACEMENT_HASH npm run ios
